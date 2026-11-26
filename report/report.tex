@@ -1,0 +1,147 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{url}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\captionsetup{font=footnotesize,labelfont=bf}
+
+\title{Numerical Study of Chern Insulators and a Multiplicative Chern Insulator}
+\author{Tarun Ram Kanuri}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+
+In this project I studied the two-band Qi--Wu--Zhang (QWZ) Chern insulator and a two-dimensional parallel multiplicative Chern insulator (MCI). The work covers the Bloch Hamiltonian, diagonalization, Chern-number calculation, and ribbon spectra with open boundaries. I used Python with NumPy, SymPy and Matplotlib. For background on the quantum Hall effect, TKNN invariants, Chern insulators and edge modes, I referred to Tong's lecture notes [3].
+
+\section{QWZ model and Chern number}
+
+The QWZ Hamiltonian is
+\begin{equation}
+ H(\mathbf{k})=\sin k_x\sigma_x+\sin k_y\sigma_y+
+ (m+\cos k_x+\cos k_y)\sigma_z.
+\end{equation}
+Its eigenvalues are
+\begin{equation}
+ E_\pm(\mathbf{k})=\pm\sqrt{\sin^2 k_x+\sin^2 k_y+
+ (m+\cos k_x+\cos k_y)^2}.
+\end{equation}
+The general two-band Hamiltonian $H=\epsilon I+e_1\sigma_x+e_2\sigma_y+e_3\sigma_z$ was also diagonalized symbolically. Its energies are $\epsilon\pm\sqrt{e_1^2+e_2^2+e_3^2}$.
+
+For the QWZ model I calculated the Chern number using
+\begin{equation}
+ C=\frac{1}{4\pi}\int_{\mathrm{BZ}}\mathbf{n}\cdot
+ (\partial_{k_x}\mathbf{n}\times\partial_{k_y}\mathbf{n})\,d^2k,
+ \qquad \mathbf{n}=\frac{\mathbf{d}}{|\mathbf{d}|}.
+\end{equation}
+The derivatives were calculated symbolically and the integral was approximated on a uniform grid. For $m=-3,-1,1,3$, the numerical results were approximately $0,+1,-1,0$. This sign convention is the one in the displayed integral; reversing the orientation or Berry-curvature convention reverses the signs. The gap closes at $m=-2,0,2$, where the Chern number of an isolated band is not defined.
+
+\begin{center}
+\begin{minipage}{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/qwz_bulk_bands.png}
+\captionof{figure}{QWZ bulk bands at $m=-2$.}
+\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/chern_convergence.png}
+\captionof{figure}{Chern integral convergence for $m=-3$.}
+\end{minipage}
+\end{center}
+
+\newpage
+\section{Bulk-boundary calculation}
+
+To study an edge, I made the system finite along $x$ and kept periodicity along $y$. Thus $k_y$ remains a good quantum number. Each unit cell has two internal components, so a ribbon with $N_x$ cells has a $2N_x\times2N_x$ Hamiltonian.
+
+Writing
+\begin{equation}
+ H(k_x,k_y)=h_0(k_y)+Te^{ik_x}+T^\dagger e^{-ik_x},
+\end{equation}
+where
+\begin{equation}
+ h_0=\sin k_y\sigma_y+(m+\cos k_y)\sigma_z,
+ \qquad T=\frac{1}{2}(\sigma_z-i\sigma_x),
+\end{equation}
+allows the ribbon matrix to be built from onsite and nearest-neighbour blocks. The hopping beyond the first and last cells is omitted to create open boundaries.
+
+Figures below compare $m=1$ and $m=3$. In the first case, edge-localized branches cross the bulk gap. In the second case there is no protected net chiral crossing. The edge-state probability is concentrated near one boundary, and the two edges have opposite signs of $dE/dk_y$. This is the numerical bulk-boundary correspondence for this model.
+
+\begin{center}
+\begin{minipage}{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/qwz_ribbon_m1.png}
+\captionof{figure}{Ribbon spectrum for $m=1$.}
+\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/qwz_ribbon_m3.png}
+\captionof{figure}{Ribbon spectrum for $m=3$.}
+\end{minipage}
+\end{center}
+
+\begin{center}
+\begin{minipage}{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/qwz_edge_profile.png}
+\captionof{figure}{Probability density of an edge state at $m=1$, $k_y=2.5$.}
+\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/qwz_edge_slopes.png}
+\captionof{figure}{Numerical slopes of edge branches.}
+\end{minipage}
+\end{center}
+
+\newpage
+\section{Parallel multiplicative Chern insulator}
+
+For the MCI I used two parent QWZ-type Hamiltonians,
+\begin{align}
+ H_{p1}&=\Delta\sin k_y\,\tau_x+\Delta\sin k_x\,\tau_y
+ +[m-2t(\cos k_x+\cos k_y)]\tau_z,\\
+ H_{p2}&=-\Delta\sin k_y\,\sigma_x+\Delta\sin k_x\,\sigma_y
+ +[m-2t(\cos k_x+\cos k_y)]\sigma_z.
+\end{align}
+The child Hamiltonian is their tensor product:
+\begin{equation}
+ H_{\mathrm{MCI}}(\mathbf{k})=H_{p1}(\mathbf{k})\otimes H_{p2}(\mathbf{k}).
+\end{equation}
+It is a $4\times4$ matrix. If the parent energies are $\pm D_1$ and $\pm D_2$, the child energies are $-D_1D_2$ twice and $+D_1D_2$ twice.
+
+For the ribbon, multiplying the parent Fourier expansions gives hopping blocks with range $r=-2,-1,0,1,2$. The MCI ribbon therefore has second-neighbour hopping as well as nearest-neighbour hopping. Since each cell has four internal components, the matrix has dimension $4N_x\times4N_x$. The spectrum and an in-gap state are shown below. At $k_y=-4\pi/9$, the selected state has energy about $-0.96985$ and approximately $0.978$ of its probability in the first or last ten layers, concentrated at the right edge.
+
+\begin{center}
+\begin{minipage}{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/mci_bulk_bands.png}
+\captionof{figure}{MCI bulk bands along $\Gamma$--X--M--$\Gamma$.}
+\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/mci_edge_profile.png}
+\captionof{figure}{MCI in-gap edge-state probability density.}
+\end{minipage}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.83\textwidth]{figures/mci_ribbon_spectrum.png}
+\captionof{figure}{MCI ribbon spectrum. Colour indicates the probability in the edge layers.}
+\end{center}
+
+\section{Conclusion}
+
+I implemented the bulk and ribbon calculations for the QWZ model and the parallel MCI. The QWZ results show edge branches in the topological phase. The MCI has four internal components and requires hopping blocks up to second neighbours in the ribbon geometry. The selected MCI state is localized near a boundary. Flux insertion, symmetry-breaking perturbations and transport through leads are not included in this project.
+
+\begin{thebibliography}{9}
+\bibitem{qwz} X.-L. Qi, Y.-S. Wu, and S.-C. Zhang, ``Topological quantization of the spin Hall effect in two-dimensional paramagnetic semiconductors,'' \textit{Phys. Rev. B} 74, 085308 (2006).
+\bibitem{mci} A. Banerjee and A. M. Cook, ``Multiplicative Chern insulator: Generalized bulk-boundary correspondences, $4\pi$ Aharonov-Bohm effect, and adiabatic evolution to topological skyrmion phase with symmetry breaking,'' \textit{Phys. Rev. B} 113, 085105 (2026).
+\bibitem{tong} D. Tong, ``Lectures on the Quantum Hall Effect,'' TIFR Infosys Lectures (2016), arXiv:1606.06687. Available at \url{https://arxiv.org/abs/1606.06687}; course page: \url{https://davidtong.org/teaching/quantum-hall-effect/}.
+\end{thebibliography}
+
+\end{document}
